@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How I'd evaluate an agent that builds apps — Nicholas Kocher</title>
+<meta name="description" content="A tiered approach to evaluating the output of coding agents, grounded in a sweep where validation loss picked the run that produced zero valid output.">
+<style>
+:root{
+  --char:#1A1D1B; --ink:#2A2F2B; --soft:#5D655D; --faint:#7E867E;
+  --paper:#DFE3DD; --panel:#EEF1EB; --line:#C2C9BF; --hair:#D2D8CE;
+  --pine:#1A5A4E; --ember:#8F3E19;
+  --sans:"Avenir Next",Avenir,"Segoe UI",system-ui,-apple-system,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+html,body{overflow-x:hidden;max-width:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+  font-size:16px;line-height:1.68;letter-spacing:-.003em}
+.wrap{max-width:660px;margin:0 auto;padding:0 clamp(20px,4.5vw,40px)}
+a{color:var(--pine)}
+p{margin:0 0 1.15em}
+.lab{font-family:var(--mono);font-size:10px;letter-spacing:.19em;text-transform:uppercase;
+  color:var(--faint)}
+header{padding:clamp(38px,5.5vw,60px) 0 0}
+.idrow{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;
+  gap:8px 24px;padding-bottom:14px;border-bottom:1px solid var(--char)}
+.idrow a{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  text-decoration:none;color:var(--soft)}
+.idrow a:hover{color:var(--char)}
+h1{margin:34px 0 0;font-size:clamp(23px,3.2vw,29px);font-weight:600;letter-spacing:-.022em;
+  line-height:1.22;color:var(--char)}
+.meta{margin:12px 0 0;font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--faint)}
+.standfirst{margin:26px 0 0;font-size:17px;line-height:1.55;color:var(--soft);
+  padding-left:16px;border-left:2px solid var(--line)}
+h2{margin:46px 0 14px;font-size:18px;font-weight:600;letter-spacing:-.014em;color:var(--char)}
+h3{margin:26px 0 6px;font-size:15px;font-weight:600;color:var(--char)}
+h3 .t{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--faint);display:block;margin-bottom:3px;font-weight:400}
+code{font-family:var(--mono);font-size:.87em;color:var(--char)}
+.tw{overflow-x:auto;margin:0 0 1.3em}
+table{border-collapse:collapse;width:100%;min-width:400px;font-family:var(--mono);font-size:12px}
+th{text-align:right;font-weight:400;color:var(--faint);letter-spacing:.13em;text-transform:uppercase;
+  font-size:9px;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child{text-align:left}
+td{padding:10px 12px;border-bottom:1px solid var(--hair);text-align:right;color:var(--soft)}
+td:first-child{text-align:left;color:var(--ink)}
+tr:last-child td{border-bottom:0}
+td b{color:var(--char);font-weight:600}
+.eq{font-family:var(--mono);font-size:12.5px;background:var(--panel);border:1px solid var(--hair);
+  padding:14px 16px;margin:0 0 1.3em;overflow-x:auto;line-height:1.7;color:var(--char)}
+ul{margin:0 0 1.3em;padding-left:19px}
+li{margin-bottom:.45em}
+footer{margin-top:56px;padding:18px 0 clamp(40px,5.5vw,64px);border-top:1px solid var(--char);
+  display:flex;flex-wrap:wrap;gap:8px 26px;justify-content:space-between;align-items:baseline}
+footer a{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  text-decoration:none;color:var(--soft)}
+footer a:hover{color:var(--char)}
+</style></head><body>
+<div class="wrap">
+
+<header>
+  <div class="idrow">
+    <span class="lab">Nicholas Kocher</span>
+    <a href="/">&larr; nickkocher.dev</a>
+  </div>
+  <h1>How I&rsquo;d evaluate an agent that builds apps</h1>
+  <div class="meta">Note &middot; July 2026</div>
+  <p class="standfirst">Written while thinking about developer-experience roles where agents write and repair code inside the loop. It is how I would approach the problem on day one, and a sample of how I think, rather than a plan I expect to be right.</p>
+</header>
+
+<h2>The problem I would expect to hit first</h2>
+
+<p>If agents are writing and repairing applications inside the development loop, the bottleneck stops being generation quality and becomes <b>knowing whether the output is good</b> at a rate that keeps up with generation. Humans reviewing every agent diff does not scale, and it is the thing that quietly caps throughput long before model quality does.</p>
+
+<p>I ran into a small version of this training a model to generate MML, a music markup language. My first instinct was to select checkpoints on validation loss. That was wrong in a way I could not see until I built something better. From an actual three-run sweep:</p>
+
+<div class="tw">
+<table>
+<thead><tr><th>run</th><th>val loss</th><th>valid output</th><th>composite</th></tr></thead>
+<tbody>
+<tr><td>run_a</td><td>1.501 (worst)</td><td><b>0.125 (best)</b></td><td>0.561 (worst)</td></tr>
+<tr><td>run_b</td><td><b>1.231 (best)</b></td><td>0.000 (worst)</td><td>0.549</td></tr>
+<tr><td>run_c</td><td>1.366</td><td>0.063</td><td><b>0.532 (best)</b></td></tr>
+</tbody>
+</table>
+</div>
+
+<p>The lowest-loss run produced <b>zero</b> parseable output. Loss was measuring how well the model imitated the texture of the language, not whether it emitted anything a player could execute. Three metrics, three different winners.</p>
+
+<p>The fix was cheap: during eval, generate samples, parse them, and score what comes back. Selection then ran on a weighted composite of loss, validity, and repetition rather than on loss alone.</p>
+
+<p>The general lesson transfers directly. <b>The signal that is easy to compute is rarely the signal you care about, and you will not notice until you measure the thing you actually want.</b> For a coding agent, the easy signal is whether a diff looks plausible, or whether the model self-reports success. The signal that matters is whether the resulting application works.</p>
+
+<h2>A tiered eval, cheapest first</h2>
+
+<p>I would build this as a ladder, running every tier on every agent change and gating on the cheap tiers so the expensive ones only ever see plausible candidates.</p>
+
+<h3><span class="t">Tier 0</span>Does it load</h3>
+<p>An application is a structured document. Deserialize it. Anything that fails here is unambiguously broken and costs microseconds to catch. This is the direct analogue of my <code>valid_rate</code>, and I would expect it to catch more than anyone predicts.</p>
+
+<h3><span class="t">Tier 1</span>Do references resolve</h3>
+<p>Static analysis over the application graph, with no execution:</p>
+<ul>
+<li>Every component binding points at a query or state key that exists</li>
+<li>Every query references a resource that exists and is reachable from that environment</li>
+<li>No cycles in the dependency graph</li>
+<li>Every inline script parses</li>
+<li>No orphaned components, and no queries that nothing triggers</li>
+</ul>
+<p>This tier is where most of the value is. It is pure graph work, it is fast, it needs no model, and it catches the failure that matters most in generated code: a plausible-looking interface wired to something that is not there.</p>
+
+<h3><span class="t">Tier 2</span>Does it run</h3>
+<p>Execute against seeded fixtures in a sandbox. Assert on shape, not merely on absence of error, because a query returning <code>[]</code> when it should return rows is a silent failure, and silent failures are the expensive kind.</p>
+<p>I have been bitten by exactly this. In one pipeline an LLM call returned empty content with <code>finish_reason == "length"</code>, meaning the model burned its whole budget before emitting text. Nothing raised. The naive client returned an empty string and the caller parsed garbage downstream. A crash would have been better.</p>
+
+<h3><span class="t">Tier 3</span>Behavioral diff</h3>
+<p>For an agent editing something that already exists, the question is not &ldquo;is this valid&rdquo; but &ldquo;did it change only what it claimed to change.&rdquo; Snapshot the resolved graph before and after, diff, and flag mutations outside the stated scope. Scope creep is the agent failure mode I would worry about most in a repository many agents touch, because each individual change looks reasonable in isolation.</p>
+
+<h3><span class="t">Tier 4</span>Model judgment</h3>
+<p>Only for what genuinely needs taste: is the layout sensible, is the copy right. Expensive, noisy, and it needs its own calibration against human labels or it silently drifts. It goes last, and it should never be the only gate on anything.</p>
+
+<h2>Things I would be careful about</h2>
+
+<p><b>A judge model is an unvalidated instrument.</b> If a model grades agent output, something has to grade the grader. I would want agreement against a human-labeled set measured up front and tracked over time, because it will drift as the model or the prompt changes and nothing will announce that.</p>
+
+<p><b>Composite scores hide regressions.</b> My own composite is a weighted sum, which is convenient for ranking and bad for diagnosis, since a validity collapse can hide behind a loss improvement:</p>
+
+<div class="eq">eval_score = 0.5 &times; normalized_val_loss
+           + 0.3 &times; invalid_rate
+           + 0.2 &times; repetition_rate</div>
+
+<p>Rank on the composite, alert on the components.</p>
+
+<p><b>The eval set rots.</b> Held-out cases drift toward whatever the agent already handles, so pass rates climb while real quality flattens. Fixtures should be sampled from actual breakages rather than written once and left alone.</p>
+
+<p><b>Fast beats thorough.</b> An eval that takes twenty minutes gets bypassed under deadline. Tiers 0 and 1 should run in seconds so they can sit inline in the agent's own loop, letting it self-correct before a human ever sees the diff. That is a developer experience decision more than a technical one, and it is the part I find most interesting.</p>
+
+<h2>Why I care about this specifically</h2>
+
+<p>My background is not the usual one. I am self-taught, I have been building full time this year, and most of my work is embedded systems in Rust and C++. What is consistent across it is that I keep building the measurement layer, usually because I got burned trusting the obvious signal.</p>
+
+<p>On <a href="https://github.com/nkocher/no-eyes">a WiFi sensing project</a>, passive channel state information measures the access-point-to-node path, not node-to-node. Getting that wrong yields a reconstruction that renders beautifully and is entirely fiction. On <a href="https://github.com/nkocher/subway-sign">a transit sign</a>, I put the LED driver behind a feature flag so the whole system runs against a mock display on a laptop, because a feedback loop that requires flashing hardware is a feedback loop nobody uses.</p>
+
+<p>Same instinct each time: the interesting question is not whether something runs, it is whether you can tell when it is quietly wrong.</p>
+
+<p>Happy to be told which parts of this are naive. I would expect a few of them are.</p>
+
+<footer>
+  <span class="lab">Nicholas Kocher</span>
+  <span>
+    <a href="mailto:kocherwg@gmail.com">kocherwg@gmail.com</a>
+    <a href="https://github.com/nkocher" style="margin-left:22px">github</a>
+  </span>
+</footer>
+
+</div>
+</body></html>
