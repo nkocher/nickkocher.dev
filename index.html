@@ -2,8 +2,8 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nicholas Kocher — engineer</title>
-<meta name="description" content="Self-taught engineer. Rust, embedded systems, and LLM tooling. I build things that run on real hardware and the harnesses that measure them.">
+<title>Nicholas Kocher</title>
+<meta name="description" content="I enjoy building small things that run on cheap hardware (a subway sign, a room sensor, a very small music model), and telling other people how to build them.">
 <style>
 :root{
   --char:#1A1D1B; --ink:#2A2F2B; --soft:#5D655D; --faint:#7E867E;
@@ -57,44 +57,14 @@ section{padding:clamp(46px,6.5vw,80px) 0 0}
 .rail h3 a:hover{background-size:100% 1px}
 .rail h3 a:focus-visible{outline:2px solid var(--pine);outline-offset:3px}
 .spec{margin:9px 0 0;display:flex;flex-direction:column;gap:3px}
+
+.spec a{font-family:var(--mono);font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;margin-top:4px}
 .spec span{font-family:var(--mono);font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;
   color:var(--faint)}
 .blurb{margin:0 0 .85em;font-size:16.5px;line-height:1.5;color:var(--char);max-width:33em}
 .note{margin:0;color:var(--soft);font-size:14.5px;line-height:1.6;max-width:38em}
 code{font-family:var(--mono);font-size:.86em;color:var(--char)}
 .more{margin:22px 0 0;color:var(--soft);font-size:14.5px;max-width:38em}
-
-/* ---------- eval panel ---------- */
-.panel{margin-top:26px;border:1px solid var(--line);background:var(--panel)}
-.phd{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:baseline;justify-content:space-between;
-  padding:16px 20px;border-bottom:1px solid var(--hair)}
-.phd h3{margin:0;font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--char);max-width:24em}
-.seg{display:flex;flex-wrap:wrap;gap:0 4px}
-.seg button{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;
-  padding:6px 11px;border:1px solid transparent;background:transparent;color:var(--soft);
-  cursor:pointer;transition:color .35s var(--ease),background .35s var(--ease)}
-.seg button:hover{color:var(--char)}
-.seg button:focus-visible{outline:2px solid var(--pine);outline-offset:2px}
-.seg button[aria-pressed="true"]{background:var(--char);color:var(--panel)}
-.tbl-scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;min-width:520px;font-family:var(--mono);font-size:12px}
-th{text-align:right;font-weight:400;color:var(--faint);letter-spacing:.14em;text-transform:uppercase;
-  font-size:9px;padding:10px 20px;white-space:nowrap;border-bottom:1px solid var(--hair)}
-th:first-child{text-align:left}
-td{padding:11px 20px;border-bottom:1px solid var(--hair);text-align:right;color:var(--soft);
-  transition:background .5s var(--ease),color .5s var(--ease)}
-td:first-child{text-align:left}
-tr:last-child td{border-bottom:0}
-td.hot{color:var(--char);background:rgba(26,29,27,.045)}
-tr.win td{color:var(--char)}
-tr.win td:first-child{color:var(--pine);box-shadow:inset 2px 0 0 var(--pine)}
-tr.win td.hot{background:rgba(26,90,78,.1)}
-tr.win td.dead{color:var(--ember);background:rgba(143,62,25,.09)}
-.verdict{margin:0;padding:15px 20px;border-top:1px solid var(--hair);font-size:14.5px;
-  line-height:1.55;color:var(--ink);min-height:4.6em}
-.verdict b{font-weight:600;color:var(--ember)}
-.verdict.good b{color:var(--pine)}
-.pcap{margin:14px 0 0;font-size:13.5px;color:var(--soft);max-width:44em;line-height:1.6}
 
 /* ---------- about ---------- */
 .about{display:grid;grid-template-columns:170px 1fr;gap:0 clamp(20px,3.6vw,48px);
@@ -114,7 +84,6 @@ footer a:hover{color:var(--char)}
   .body,.about>div:last-child{padding-top:14px}
   .spec{flex-direction:row;flex-wrap:wrap;gap:3px 16px;margin-top:7px}
   .about>.lab{display:block;padding-bottom:10px}
-  .verdict{min-height:6.4em}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
@@ -124,9 +93,9 @@ footer a:hover{color:var(--char)}
 <header>
   <div class="idrow">
     <h1>Nicholas Kocher</h1>
-    <span class="loc">Bend, OR &rarr; SF Bay Area</span>
+    <span class="loc">Bend, OR</span>
   </div>
-  <p class="lede">I build systems that run on real hardware, and I care about the harnesses that measure them as much as the systems themselves.</p>
+  <p class="lede">I enjoy building small things that run on cheap hardware (a subway sign, a room sensor, a very small music model), and telling other people how to build them.</p>
   <nav class="links">
     <a href="https://github.com/nkocher">github</a>
     <a href="https://www.linkedin.com/in/nicholaskocher/">linkedin</a>
@@ -139,23 +108,12 @@ footer a:hover{color:var(--char)}
 
   <article class="item">
     <div class="rail">
-      <h3><a href="https://github.com/nkocher/mml-gpt">mml-gpt</a></h3>
-      <div class="spec"><span>PyTorch</span><span>ESP32-S3</span><span>~2,600 lines</span></div>
-    </div>
-    <div class="body">
-      <p class="blurb">A character-level GPT written from scratch in PyTorch, quantized to INT8 and running on a microcontroller that plays what it generates through four buzzers.</p>
-      <p class="note">A model can lower validation loss while never emitting a song that parses. So checkpoint selection samples the model mid-training, parses the output, and scores validity, repetition, and looping alongside loss. The model itself is small and mostly wrong. The harness is the part worth reading, and it is shown below.</p>
-    </div>
-  </article>
-
-  <article class="item">
-    <div class="rail">
       <h3><a href="https://github.com/nkocher/no-eyes">no-eyes</a></h3>
-      <div class="spec"><span>Rust</span><span>ESP-NOW mesh</span><span>Three.js</span></div>
+      <div class="spec"><span>Rust</span><span>ESP32-S3</span><span>Three.js</span><a href="https://github.com/nkocher/no-eyes/blob/main/docs/build-notes.md">build notes</a></div>
     </div>
     <div class="body">
-      <p class="blurb">Three ESP32-S3 boards reconstructing a room in 3D from WiFi signal distortion. No camera involved.</p>
-      <p class="note">Passive CSI measures the access-point-to-node channel, not node-to-node, which gives three rays in a fan rather than six paths between boards. Getting that wrong produces a reconstruction that looks plausible and is fiction. Fresnel-weighted ray sensitivity, ART solver, 3,200 voxels, about 60 microseconds per frame.</p>
+      <p class="blurb">Three ESP32 boards that work out where things are in a room from how the WiFi signal bends around them without a camera.</p>
+      <p class="note">The firmware is Rust, and the solver covers 3,200 voxels in about 60 microseconds a frame. Most of what I learned came from ESP-IDF behaving outside of the way it's intended.</p>
     </div>
   </article>
 
@@ -165,48 +123,34 @@ footer a:hover{color:var(--char)}
       <div class="spec"><span>Python</span><span>FastAPI</span><span>84 tests</span></div>
     </div>
     <div class="body">
-      <p class="blurb">An LLM pipeline that audits a site and returns a reviewable queue of actions. Nothing executes on its own.</p>
-      <p class="note">A response can arrive with empty content and <code>finish_reason == "length"</code>: the model spent its whole budget before emitting text. Nothing raises. A naive client returns an empty string and the caller parses garbage, which is worse than a crash because it fails quietly. The client catches that case and retries at double the budget. I found it by watching a pipeline produce empty proposals.</p>
+      <p class="blurb">Point it at a website and it comes back with a list of marketing fixes for a person to approve.</p>
+      <p class="note">It crawls the site, runs an SEO audit, and runs five monitors at once.</p>
     </div>
   </article>
 
   <article class="item">
     <div class="rail">
       <h3><a href="https://github.com/nkocher/subway-sign">subway-sign</a></h3>
-      <div class="spec"><span>Rust</span><span>Tokio &middot; Axum</span><span>26 tests</span></div>
+      <div class="spec"><span>Rust</span><span>Raspberry Pi</span><span>26 tests</span></div>
     </div>
     <div class="body">
-      <p class="blurb">Live MTA arrivals on a 192&times;32 LED matrix, decoding GTFS-RT protobuf on a Raspberry Pi.</p>
-      <p class="note">Two choices, both about never touching the device again. Config hot-reloads in five seconds behind an HTTP control interface, so changing stations does not mean an SSH session with something mounted on a wall. And the panel driver sits behind a feature flag, so the whole system runs against a mock display on a laptop. That is the difference between iterating and deploying to test.</p>
+      <p class="blurb">Live New York subway arrivals on a 192&times;32 LED sign, run by a Raspberry Pi.</p>
+      <p class="note">It hangs in my apartment in Bend, which is nowhere near a subway.</p>
     </div>
   </article>
 
-  <p class="more">Also a pile of smaller embedded work: <a href="https://github.com/nkocher/esp32-ir-remote">an IR-to-USB HID bridge</a>, <a href="https://github.com/nkocher/smart-thermostat">a fireplace thermostat</a>, and <a href="https://github.com/nkocher/music-buzzer">the four buzzers</a> that mml-gpt writes for.</p>
-</section>
+  <article class="item">
+    <div class="rail">
+      <h3><a href="https://github.com/nkocher/mml-gpt">mml-gpt</a></h3>
+      <div class="spec"><span>PyTorch</span><span>ESP32-S3</span><span>~2,600 lines</span></div>
+    </div>
+    <div class="body">
+      <p class="blurb">A very small language model that writes music for four buzzers, and runs on the same kind of microcontroller that plays it.</p>
+      <p class="note">I wrote the model from scratch in PyTorch and squeezed it down to 1.81 MB to fit a 1.875 MB slot.</p>
+    </div>
+  </article>
 
-<section aria-labelledby="ev">
-  <div class="shd"><span class="lab">The harness</span><span class="n">mml-gpt</span></div>
-  <div class="panel">
-    <div class="phd">
-      <h3 id="ev">Three training runs. Pick the metric that decides which one wins.</h3>
-      <div class="seg" role="group" aria-label="Selection metric">
-        <button data-m="loss" aria-pressed="true">val loss</button>
-        <button data-m="valid" aria-pressed="false">validity</button>
-        <button data-m="comp" aria-pressed="false">composite</button>
-      </div>
-    </div>
-    <div class="tbl-scroll">
-    <table>
-      <thead><tr>
-        <th scope="col">run</th><th scope="col">val loss</th><th scope="col">valid rate</th>
-        <th scope="col">loop rate</th><th scope="col">composite</th>
-      </tr></thead>
-      <tbody id="rows"></tbody>
-    </table>
-    </div>
-    <p class="verdict" id="verdict"></p>
-  </div>
-  <p class="pcap">Real numbers from a hyperparameter sweep in <a href="https://github.com/nkocher/mml-gpt">mml-gpt</a>. Each metric crowns a different run, which is why checkpoint selection there runs on a weighted composite rather than on loss. I wrote up <a href="/notes/evaluating-agent-output/">how I would extend this to evaluating coding agents</a>.</p>
+  <p class="more">There's also a pile of smaller stuff: <a href="https://github.com/nkocher/esp32-ir-remote">an IR remote that pretends to be a USB keyboard</a>, <a href="https://github.com/nkocher/smart-thermostat">a thermostat for a fireplace</a>, and <a href="https://github.com/nkocher/music-buzzer">the four buzzers</a> that mml-gpt writes for.</p>
 </section>
 
 <section>
@@ -214,9 +158,8 @@ footer a:hover{color:var(--char)}
   <div class="about">
     <div class="lab">Currently</div>
     <div>
-      <p>I am self-taught and building full time. Before this year I worked in coffee and in film production, which is where I learned to run things that have to work on a schedule with other people depending on them.</p>
-      <p>What I keep returning to is measurement. Most of my projects end up with a harness bolted to the side, because the interesting question is usually not whether something runs, but whether you can tell when it is quietly wrong.</p>
-      <p>I am moving to the Bay Area and looking for work on developer tooling and AI systems.</p>
+      <p>I studied English at Cal Poly, then spent a couple of years on film and TV sets. I coordinated shoots for Netflix and MTV, fixed cameras and scouted locations on a Honda shoot, and ran video for concerts at the amphitheater in Bend. I also engineered, edited and wrote promos and a podcast for KPOV, the community radio station here. (I cut video in Final Cut and Premiere, and audio in Logic.) After that came about two years at Starbucks, ending as a shift supervisor. Mostly what those jobs taught me is how to keep something running when <em>a lot</em> of people are waiting for it.</p>
+      <p>I left at the end of 2025 to build my own things, and I taught myself as I went (with a lot of help from AI coding tools, to be frank). Since June I've also worked at SweatHouz, a sauna studio in Bend, where I ended up automating a good chunk of the place. I'm in Bend, Oregon, and I work remotely.</p>
     </div>
   </div>
 </section>
@@ -232,43 +175,4 @@ footer a:hover{color:var(--char)}
 
 </div>
 
-<script>
-const RUNS=[
- {n:"run_a_stability",   loss:1.501, valid:0.125,  loop:0.375,  comp:0.561},
- {n:"run_b_capacity",    loss:1.231, valid:0.000,  loop:0.125,  comp:0.549},
- {n:"run_c_regularized", loss:1.366, valid:0.0625, loop:0.1875, comp:0.532}
-];
-const COPY={
- loss:{win:"run_b_capacity",col:1,dead:2,
-   text:'Lowest loss picks <b>run_b</b>, which produced not one valid output across the whole eval set. Loss cannot see that.'},
- valid:{win:"run_a_stability",col:2,dead:3,
-   text:'Best raw validity picks <b>run_a</b>, which gets stuck repeating itself on <b>37.5%</b> of its samples.'},
- comp:{win:"run_c_regularized",col:4,good:true,
-   text:'Weighting all three together picks <b>run_c</b>. That is the checkpoint that shipped to the device.'}
-};
-const rows=document.getElementById('rows'),verdict=document.getElementById('verdict');
-function render(m){
-  const c=COPY[m];
-  rows.innerHTML=RUNS.map(r=>{
-    const win=r.n===c.win;
-    const cells=[r.loss,r.valid,r.loop,r.comp].map((v,i)=>{
-      const idx=i+1;
-      let cls=idx===c.col?'hot':'';
-      if(win&&idx===c.dead) cls='dead';
-      return '<td class="'+cls+'">'+v.toFixed(3)+'</td>';
-    }).join('');
-    return '<tr class="'+(win?'win':'')+'"><td>'+r.n+'</td>'+cells+'</tr>';
-  }).join('');
-  verdict.innerHTML=c.text;
-  verdict.className='verdict'+(c.good?' good':'');
-}
-document.querySelectorAll('.seg button').forEach(b=>{
-  b.addEventListener('click',()=>{
-    document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed','false'));
-    b.setAttribute('aria-pressed','true');
-    render(b.dataset.m);
-  });
-});
-render('loss');
-</script>
 </body></html>
